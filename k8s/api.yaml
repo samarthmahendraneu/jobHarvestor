@@ -25,7 +25,10 @@ spec:
         - name: REDIS_HOST
           value: "redis"
         - name: DB_PASSWORD
-          value: ""
+          valueFrom:
+            secretKeyRef:
+              name: jobharvestor-postgres
+              key: password
         ports:
         - containerPort: 8080
 ---

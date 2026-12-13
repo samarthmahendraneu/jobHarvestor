@@ -31,6 +31,11 @@ spec:
           value: "kafka:9092"
         - name: KAFKA_GROUP_ID
           value: "discovery-group"
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: jobharvestor-postgres
+              key: password
         - name: LOKI_URL
           value: "http://loki:3100/loki/api/v1/push"
         - name: OTLP_ENDPOINT
@@ -72,7 +77,10 @@ spec:
         - name: KAFKA_GROUP_ID
           value: "detail-group"
         - name: DB_PASSWORD
-          value: ""
+          valueFrom:
+            secretKeyRef:
+              name: jobharvestor-postgres
+              key: password
         - name: LOKI_URL
           value: "http://loki:3100/loki/api/v1/push"
         - name: OTLP_ENDPOINT

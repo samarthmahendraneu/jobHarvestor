@@ -41,6 +41,8 @@ eval $(minikube docker-env)
 ```
 
 ### 3. Build & Deploy
+Create the [deployment secrets](deployment_guide.md#create-deployment-secrets) in the target namespace. If you already run the stack, follow the [upgrade steps](deployment_guide.md#upgrade-an-existing-deployment) before applying the changes.
+
 Build the core application images and apply the Kubernetes manifests:
 ```bash
 docker build -t jobharvestor-api:latest -f Dockerfile.producer .
@@ -63,7 +65,7 @@ Visit `http://localhost:8080` for the main dashboard and `http://localhost:8080/
 
 ## 📊 Observability Suite
 
-Job Harvestor exposes deep telemetry across the entire pipeline:
+Job Harvestor exposes telemetry across the pipeline. Use `kubectl port-forward --address=127.0.0.1 service/grafana 3000:3000` to open Grafana locally, then sign in with the credentials from the `jobharvestor-grafana` Secret.
 
 *   **Metrics**: `minikube service prometheus` (Track `consumer_jobs_inserted_total`)
 *   **Tracing**: `minikube service jaeger` (Analyze scrapers' DOM interaction latency)

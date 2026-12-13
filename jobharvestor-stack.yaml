@@ -21,8 +21,15 @@ spec:
       - name: postgres
         image: postgres:15
         env:
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: jobharvestor-postgres
+              key: password
         - name: POSTGRES_HOST_AUTH_METHOD
-          value: "trust"
+          value: "scram-sha-256"
+        - name: POSTGRES_INITDB_ARGS
+          value: "--auth-host=scram-sha-256"
         ports:
         - containerPort: 5432
 ---
@@ -105,7 +112,10 @@ spec:
         - name: REDIS_HOST
           value: "redis"
         - name: DB_PASSWORD
-          value: ""
+          valueFrom:
+            secretKeyRef:
+              name: jobharvestor-postgres
+              key: password
         - name: LOKI_URL
           value: "http://loki:3100/loki/api/v1/push"
         - name: OTLP_ENDPOINT
@@ -164,6 +174,11 @@ spec:
           value: "kafka:9092"
         - name: KAFKA_GROUP_ID
           value: "discovery-group"
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: jobharvestor-postgres
+              key: password
         - name: LOKI_URL
           value: "http://loki:3100/loki/api/v1/push"
         - name: OTLP_ENDPOINT
@@ -207,7 +222,10 @@ spec:
         - name: KAFKA_GROUP_ID
           value: "detail-group"
         - name: DB_PASSWORD
-          value: ""
+          valueFrom:
+            secretKeyRef:
+              name: jobharvestor-postgres
+              key: password
         - name: LOKI_URL
           value: "http://loki:3100/loki/api/v1/push"
         - name: OTLP_ENDPOINT
@@ -649,13 +667,17 @@ spec:
         image: grafana/grafana:latest
         env:
         - name: GF_SECURITY_ADMIN_USER
-          value: "admin"
+          valueFrom:
+            secretKeyRef:
+              name: jobharvestor-grafana
+              key: username
         - name: GF_SECURITY_ADMIN_PASSWORD
-          value: "admin"
+          valueFrom:
+            secretKeyRef:
+              name: jobharvestor-grafana
+              key: password
         - name: GF_AUTH_ANONYMOUS_ENABLED
-          value: "true"
-        - name: GF_AUTH_ANONYMOUS_ORG_ROLE
-          value: "Viewer"
+          value: "false"
         ports:
         - containerPort: 3000
         volumeMounts:
@@ -681,13 +703,12 @@ kind: Service
 metadata:
   name: grafana
 spec:
-  type: NodePort
+  type: ClusterIP
   selector:
     app: grafana
   ports:
     - port: 3000
       targetPort: 3000
-      nodePort: 30030
 ---
 # ==========================================
 # 4. KAFKA BROKER (Zookeeper & Kafka)
